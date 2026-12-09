@@ -1,0 +1,44 @@
+modules:
+  jira:issuePanel:
+    - key: precedent-issue-panel
+      title: Precedent
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      resource: precedent-ui
+      resolver:
+        function: resolver
+  jira:globalPage:
+    - key: precedent-jira-workspace
+      title: Precedent
+      resource: precedent-ui
+      resolver:
+        function: resolver
+  confluence:globalPage:
+    - key: precedent-confluence-workspace
+      title: Precedent
+      route: precedent
+      resource: precedent-ui
+      resolver:
+        function: resolver
+  function:
+    - key: resolver
+      handler: index.handler
+
+resources:
+  - key: precedent-ui
+    path: static/precedent-ui/dist
+
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - read:confluence-content.all
+    - search:confluence
+  external:
+    fetch:
+      backend:
+         - address: generativelanguage.googleapis.com
+
+app:
+  id: ari:cloud:ecosystem::app/3dda8a0a-a0a5-48e0-99cd-4077b168ba23
+  runtime:
+    name: nodejs22.x
