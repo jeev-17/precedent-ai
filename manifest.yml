@@ -19,13 +19,83 @@ modules:
       resource: precedent-ui
       resolver:
         function: resolver
+  rovo:agent:
+    - key: precedent-decision-advisor
+      name: Precedent Decision Advisor
+      description: An AI teammate that finds your organization's past engineering decisions, explains the reasoning, and checks new work against them.
+      prompt: resource:agent-resource;prompts/advisor.txt
+      conversationStarters:
+        - Why did we reject Redis caching?
+        - Find decisions about payment security
+        - Does KAN-4 conflict with any existing decisions?
+        - Which conflicts are open right now?
+      actions:
+        - search-decisions
+        - get-decision
+        - analyze-issue
+        - find-conflicts
+  action:
+    - key: search-decisions
+      name: Search decisions
+      function: rovo-search-decisions
+      actionVerb: GET
+      description: Search the organization's confirmed engineering decisions by topic or technology, for example "Redis" or "payment security". Returns the decision, reasoning, rejected alternatives and source.
+      inputs:
+        query:
+          title: Search query
+          type: string
+          required: true
+          description: The technology, topic or question to look up
+    - key: get-decision
+      name: Get decision
+      function: rovo-get-decision
+      actionVerb: GET
+      description: Get the full details of one decision by its ID, such as DEC-001, including reasoning, rejected alternatives, source evidence and history.
+      inputs:
+        decisionId:
+          title: Decision ID
+          type: string
+          required: true
+          description: The decision ID, for example DEC-001
+    - key: analyze-issue
+      name: Analyze issue against decisions
+      function: rovo-analyze-issue
+      actionVerb: GET
+      description: Check a Jira issue against the organization's active decisions and report conflicts, related decisions, and suggested review steps.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: false
+          description: The Jira issue key, for example KAN-4. Optional when the user is viewing an issue.
+    - key: find-conflicts
+      name: Find open conflicts
+      function: rovo-find-conflicts
+      actionVerb: GET
+      description: List conflicts between Jira issues and decisions that have already been flagged and are still open. Optionally filter by Jira issue key.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: false
+          description: Only show conflicts for this issue, for example KAN-4
   function:
     - key: resolver
       handler: index.handler
+    - key: rovo-search-decisions
+      handler: rovo.searchDecisions
+    - key: rovo-get-decision
+      handler: rovo.getDecision
+    - key: rovo-analyze-issue
+      handler: rovo.analyzeIssue
+    - key: rovo-find-conflicts
+      handler: rovo.findConflicts
 
 resources:
   - key: precedent-ui
     path: static/precedent-ui/dist
+  - key: agent-resource
+    path: resource/agent
 
 permissions:
   scopes:
@@ -36,7 +106,7 @@ permissions:
   external:
     fetch:
       backend:
-         - address: generativelanguage.googleapis.com
+        - address: generativelanguage.googleapis.com
 
 app:
   id: ari:cloud:ecosystem::app/3dda8a0a-a0a5-48e0-99cd-4077b168ba23
