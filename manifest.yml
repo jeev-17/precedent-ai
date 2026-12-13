@@ -34,6 +34,14 @@ modules:
         - get-decision
         - analyze-issue
         - find-conflicts
+  rovo:mcp:
+    - key: precedent-mcp
+      name: Precedent Decision Memory
+      tools:
+        - search-decisions
+        - get-decision
+        - analyze-issue
+        - find-conflicts
   action:
     - key: search-decisions
       name: Search decisions
@@ -110,5 +118,13 @@ permissions:
 
 app:
   id: ari:cloud:ecosystem::app/3dda8a0a-a0a5-48e0-99cd-4077b168ba23
+  rovo:
+    tag: prcdnt
+    description: Find past engineering decisions with their reasoning and evidence, and check new work for conflicts
+    keywords:
+      - decisions
+      - adr
+      - conflicts
+      - architecture
   runtime:
     name: nodejs22.x

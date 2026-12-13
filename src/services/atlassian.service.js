@@ -13,7 +13,7 @@ export async function getIssue(key) {
   const cres = await asUser().requestJira(route`/rest/api/3/issue/${key}/comment?maxResults=50&orderBy=created`);
   const comments = cres.ok ? ((await cres.json()).comments || []) : [];
   const description = adfToText(j.fields.description).trim();
-  const commentText = comments.map((c) => `${c.author?.displayName || 'Someone'}: ${adfToText(c.body).trim()}`).join('\n');
+  const commentText = comments.map((c) => adfToText(c.body).trim()).join('\n');
   const base = new URL(j.self).origin;
   return {
     type: 'Jira', id: j.key, title: j.fields.summary, description,
